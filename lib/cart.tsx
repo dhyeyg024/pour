@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useSession } from "next-auth/react";
 import { PRODUCT_MAP, PACKS } from "@/lib/products";
+import { trackAddToCart } from "@/lib/analytics";
 
 export type CartItem = {
   id: string;       // compound cart-line key: "<slug>-<cans>" (or just slug for single cans)
@@ -183,6 +184,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return next;
       });
       setIsOpen(true);
+
+      // GA4 add_to_cart event
+      trackAddToCart({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        packLabel: item.packLabel,
+      });
 
       if (userId) {
         await fetch("/api/cart", {

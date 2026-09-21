@@ -10,18 +10,26 @@
 declare global {
   interface Window {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    gtag: (...args: any[]) => void;
+    gtag?: (...args: any[]) => void;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    dataLayer?: any[];
   }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function safeGtag(...args: any[]) {
   try {
-    if (typeof window !== "undefined" && typeof window.gtag === "function") {
-      window.gtag(...args);
+    if (typeof window !== "undefined") {
+      window.dataLayer = window.dataLayer || [];
+      if (typeof window.gtag === "function") {
+        window.gtag(...args);
+      } else {
+        window.dataLayer.push(args);
+      }
+      console.log("📊 [GA4 Event]:", args[1], args[2] ?? "");
     }
-  } catch {
-    // Silently ignore - analytics should never break the app
+  } catch (err) {
+    console.warn("[Analytics Warning]:", err);
   }
 }
 
