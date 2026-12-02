@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import crypto from "crypto";
+import { noMoreOrders } from "@/lib/orderAvailability";
 
 // POST /api/razorpay/verify
 // Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature }
 export async function POST(req: Request) {
+  if (noMoreOrders) {
+    return NextResponse.json(
+      { error: "Orders are temporarily unavailable." },
+      { status: 503 }
+    );
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

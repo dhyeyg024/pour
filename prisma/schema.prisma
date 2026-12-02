@@ -23,6 +23,7 @@ model User {
   sessions Session[]
   cart     Cart?
   orders   Order[]
+  availabilityNotifications AvailabilityNotification[]
 }
 
 model Account {
@@ -74,6 +75,24 @@ model Product {
 
   cartItems  CartItem[]
   orderItems OrderItem[]
+  availabilityNotifications AvailabilityNotification[]
+}
+
+model AvailabilityNotification {
+  id        String   @id @default(cuid())
+  email     String
+  packLabel String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId    String?
+  productId String
+
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([email, productId, packLabel])
+  @@index([productId])
 }
 
 // ─── Cart ─────────────────────────────────────────────────────────────────────
