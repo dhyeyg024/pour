@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import Razorpay from "razorpay";
+import { noMoreOrders } from "@/lib/orderAvailability";
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID!,
@@ -10,6 +11,13 @@ const razorpay = new Razorpay({
 // POST /api/razorpay/create-order
 // Body: { amount: number }  (amount in INR rupees)
 export async function POST(req: Request) {
+  if (noMoreOrders) {
+    return NextResponse.json(
+      { error: "Orders are temporarily unavailable." },
+      { status: 503 }
+    );
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

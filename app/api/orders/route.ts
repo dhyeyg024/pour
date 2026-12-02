@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { noMoreOrders } from "@/lib/orderAvailability";
 
 // Derive the transaction-client type from db.$transaction without importing
 // Prisma namespace (removed in Prisma v7).
@@ -26,6 +27,13 @@ export async function GET() {
 
 // POST /api/orders — create order from current cart after payment is verified
 export async function POST(req: Request) {
+  if (noMoreOrders) {
+    return NextResponse.json(
+      { error: "Orders are temporarily unavailable." },
+      { status: 503 }
+    );
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

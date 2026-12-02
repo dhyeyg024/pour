@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -14,6 +14,7 @@ import { NavBar } from "@/components/NavBar";
 import { PackSelector } from "@/components/PackSelector";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { ProductImageGallery } from "@/components/ProductImageGallery";
+import { noMoreOrders } from "@/lib/orderAvailability";
 
 function productImage(filename: string) {
   return `/images/${filename}`;
@@ -69,6 +70,42 @@ const flavours = [
   }
 ];
 
+const scrollScenes = [
+  {
+    number: "01",
+    eyebrow: "Protein, without the ritual",
+    title: <>THE <em>LIGHTEST</em><br />PART OF YOUR<br />ROUTINE.</>,
+    metric: "10G",
+    metricLabel: "clean protein per can",
+    detail: "Whey protein isolate gives you the good stuff without making your drink feel like a meal.",
+    image: "/images/Guava Chilli 1.png",
+    accent: "#eaff00",
+    flavour: "Guava Chilli",
+  },
+  {
+    number: "02",
+    eyebrow: "Tastes like a drink, not a compromise",
+    title: <>REAL FLAVOUR.<br /><em>ZERO</em> DRAG.</>,
+    metric: "0G",
+    metricLabel: "total sugar",
+    detail: "Big raw mango character. Bright carbonation. Nothing syrupy hanging around after the sip.",
+    image: "/images/Raw mango pour 1.png",
+    accent: "#ffd928",
+    flavour: "Raw Mango",
+  },
+  {
+    number: "03",
+    eyebrow: "Open when the moment asks",
+    title: <>REFRESHMENT<br />THAT <em>KEEPS UP.</em></>,
+    metric: "42",
+    metricLabel: "calories per can",
+    detail: "Cold, sparkling and easy to reach for. Pre-workout, post-workout, or absolutely no reason at all.",
+    image: "/images/Watermelon pour 1.png",
+    accent: "#ff6667",
+    flavour: "Watermelon",
+  },
+];
+
 const nutrition = [
   ["Protein", "10g per can"],
   ["Sugar", "0g total sugar"],
@@ -93,12 +130,15 @@ const productSchema = {
     "@type": "Offer",
     priceCurrency: "INR",
     price: "149",
-    availability: "https://schema.org/InStock"
+    availability: noMoreOrders
+      ? "https://schema.org/OutOfStock"
+      : "https://schema.org/InStock"
   }
 };
 
 export default function Home() {
   const container = useRef<HTMLDivElement>(null);
+  const [showOrderNotice, setShowOrderNotice] = useState(true);
 
   useGSAP(() => {
     // Hero Load Animations
@@ -233,6 +273,30 @@ export default function Home() {
 
   return (
     <main ref={container}>
+      {noMoreOrders && showOrderNotice && (
+        <div className="orderNoticeBackdrop" role="presentation">
+          <section
+            className="orderNotice"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-notice-title"
+            aria-describedby="order-notice-description"
+          >
+            <p className="orderNoticeKicker">A quick note</p>
+            <h2 id="order-notice-title">Orders are temporarily unavailable.</h2>
+            <p id="order-notice-description">
+              We&apos;re sorry, but we&apos;re not accepting orders right now. Please check back soon.
+            </p>
+            <button
+              className="primaryButton orderNoticeClose"
+              type="button"
+              onClick={() => setShowOrderNotice(false)}
+            >
+              Got it
+            </button>
+          </section>
+        </div>
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
